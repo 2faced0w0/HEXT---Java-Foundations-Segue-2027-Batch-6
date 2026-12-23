@@ -1,6 +1,7 @@
 package com.tms.model;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 public enum CourseLevel {
     BEGINNER,
@@ -11,7 +12,7 @@ public enum CourseLevel {
         if(text==null || text.isBlank()){
             throw new IllegalArgumentException("Level must not be null or blank");
         }
-        String wanted=text.strip().toUpperCase();
+        String wanted=text.strip().toUpperCase(Locale.ROOT);
         for(CourseLevel level : values()){
             if(level.name().equals(wanted)){
                 return level;

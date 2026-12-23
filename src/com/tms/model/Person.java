@@ -14,7 +14,7 @@ public abstract class Person {
         if(email == null || !email.contains("@")){
             throw new IllegalArgumentException("email must contain '@'");
         }
-        this.email = email;
+        this.email = Guard.requireEmail(email, "email");
     }
 
     public String getFirstName() {
@@ -27,6 +27,10 @@ public abstract class Person {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getFullName(){
+        return String.join(" ",firstName, lastName);
     }
 
     public abstract String role();
