@@ -8,10 +8,13 @@ import com.tms.util.ReportFormatter;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
-        Trainer trainer=new Trainer(
+        Trainer trainer = new Trainer(
                 3,
                 "Meera",
                 "Rao",
@@ -19,7 +22,7 @@ public class App {
                 "java"
         );
 
-        Course java=new Course(
+        Course java = new Course(
                 7,
                 "Java Foundations",
                 trainer,
@@ -27,31 +30,26 @@ public class App {
                 CourseLevel.BEGINNER
         );
 
-        //System.out.println(java.getTitle() + " taught by " + java.getTrainer().getFullName());
-
-        Learner first=new Learner(
-                11,
-                "Asha",
-                "Sen",
-                "ashasen@gmail.com"
+        List<Learner> incoming = List.of(
+                new Learner(11, "Asha", "Sen", "asha@tms.com"),
+                new Learner(12, "Rahul", "Sharma", "rahul@tms.com"),
+                new Learner(13, "Priya", "Nair", "priya@tms.com"),
+                new Learner(14, "Arjun", "Reddy", "arjun@tms.com"),
+                new Learner(15, "Sneha", "Iyer", "sneha@tms.com"),
+                new Learner(13, "Priya", "Nair", "priya@tms.com"),
+                new Learner(11, "Asha", "Sen", "asha@tms.com")
         );
 
-        Learner sameId=new Learner(
-                11,
-                "Asha",
-                "Sen",
-                "ashasen@gmail.com"
+        Set<Learner> unique=new LinkedHashSet<>(incoming);
+        System.out.println("received "+incoming.size() +", unique "+unique.size());
+
+        Course renamed=new Course(7,
+                "Java Basics",
+                trainer,
+                new BigDecimal("19999"),
+                CourseLevel.BEGINNER
         );
-
-        HashSet<Learner> unique=new HashSet<>();
-        unique.add(first);
-        unique.add(sameId);
-        //System.out.println("same learner " + first.equals(sameId));
-        //System.out.println("unique learners " + unique.size());
-
-        //System.out.println(first);
-
-        System.out.println(ReportFormatter.format(java, first));
-
+        System.out.println("same course: " + java.equals(renamed));
+        System.out.println(java.toString());
     }
 }

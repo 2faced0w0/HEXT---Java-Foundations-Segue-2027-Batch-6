@@ -39,17 +39,17 @@ public class Course implements Reportable {
     public boolean equals(Object other) {
         if (this == other) return true;
         if (!(other instanceof Course course)) return false;
-        return courseId==course.courseId && title.equals(course.title);
+        return courseId==course.courseId;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(courseId, title);
+        return Objects.hash(courseId);
     }
 
     @Override
     public String toString() {
-        return "Course{id=%id, title='%s'}".formatted(courseId, title);
+        return "Course{id=%d, title='%s'}".formatted(courseId, title);
     }
 
     @Override
