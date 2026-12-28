@@ -1,12 +1,10 @@
 package com.tms.app;
 
-import com.tms.model.Course;
-import com.tms.model.CourseLevel;
-import com.tms.model.Learner;
-import com.tms.model.Trainer;
+import com.tms.model.*;
 import com.tms.util.ReportFormatter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -40,6 +38,19 @@ public class App {
                 new Learner(11, "Asha", "Sen", "asha@tms.com")
         );
 
+        BatchSchedule schedule = new BatchSchedule(LocalDate.of(2026, 12, 20), LocalDate.of(2027, 1, 11));
+        Batch scheduled=new Batch("B3", java, 3, schedule);
+        System.out.print("schedule: "+schedule+" ("+schedule.lengthInDays()+" days)");
+
+        for (LocalDate today: List.of(LocalDate.of(2026, 12, 28), LocalDate.of(2027, 1, 11))) {
+            System.out.println(today+" -> "+scheduled.getSchedule()
+                    .map(s->s.statusOn(today))
+                    .orElse("no schedule"));
+        }
+        System.out.println("B1 -> "+scheduled.getSchedule()
+                .map(s->s.statusOn(LocalDate.of(2026, 12, 28)))
+                .orElse("no schedule"));
+
         Set<Learner> unique=new LinkedHashSet<>(incoming);
         System.out.println("received "+incoming.size() +", unique "+unique.size());
 
@@ -51,5 +62,16 @@ public class App {
         );
         System.out.println("same course: " + java.equals(renamed));
         System.out.println(java.toString());
+
+        //Batch batch = new Batch("B1", java, 2);
+        Learner first=new Learner(20, "Ayush", "Pandey", "ayushp@tmsapp.com");
+        Learner second=new Learner(21, "Bela", "Iyer", "belaiyer@tmsapp.com");
+        //Learner third=new Learner(22, "Chetan", "Bhagat", "chetanb@tmsapp.com");
+        //batch.addLearner(second);
+        //batch.addLearner(first);
+        //batch.addLearner(third);
+        //System.out.println("joined "+batch.roster());
+
+        //System.out.println("by name: "+batch.rosterSortedByName());
     }
 }
