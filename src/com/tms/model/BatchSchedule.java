@@ -6,7 +6,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 public record BatchSchedule(LocalDate startDate, LocalDate endDate) {
-    private static final DateTimeFormatter DISPLAY = DateTimeFormatter.ofPattern("dd-MMM-YYYY");
+
+    /**
+     * uuuu` displays the calendar year stored in the `LocalDate`
+     * `YYYY` describes a week-based year and can surprise us around the turn of the year.
+     */
+    private static final DateTimeFormatter DISPLAY = DateTimeFormatter.ofPattern("dd-MMM-uuuu");
 
     public BatchSchedule{
         Objects.requireNonNull(startDate, "startDate is null");
@@ -28,7 +33,13 @@ public record BatchSchedule(LocalDate startDate, LocalDate endDate) {
         if(today.isAfter(endDate)){
             return "ended "+ ChronoUnit.DAYS.between(endDate, today)+" days ago";
         }
-        return "running, "+ChronoUnit.DAYS.between(startDate, endDate)+" days left";
+        /**
+         * For a running batch, we now count from `today` through the end date.
+         * Adding one includes today, so the last scheduled day reports one day remaining.
+         * The earlier before-start and after-end messages still use their existing branches
+         */
+        long remaining = ChronoUnit.DAYS.between(today, endDate) + 1;
+        return "running, " + remaining + " day(s) remaining including today";
     }
 
     @Override

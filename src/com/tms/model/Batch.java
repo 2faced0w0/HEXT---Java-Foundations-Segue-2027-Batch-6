@@ -1,25 +1,28 @@
 package com.tms.model;
 
 import com.tms.util.Guard;
+import com.tms.exception.BatchFullException;
+import com.tms.exception.DuplicateLearnerException;
+import com.tms.exception.LearnerNotFoundException;
 
 import java.util.*;
 
 public class Batch {
-    private final String batchCode;
+    private final String code;
     private final Course course;
     private final int capacity;
     private final Map<Integer, Learner> learnersById=new LinkedHashMap<>();
     private final BatchSchedule schedule;
 
-    public Batch(String batchCode, Course course, int capacity, BatchSchedule schedule) {
-        this.batchCode = Guard.requireText(batchCode, "batchCode", Guard.MAX_NAME_LENGTH);
+    public Batch(String code, Course course, int capacity, BatchSchedule schedule) {
+        this.code = Guard.requireText(code, "batchCode", Guard.MAX_NAME_LENGTH);
         this.course = Guard.requireNonNull(course, "course must not be null");
         this.capacity = Guard.requiredPositive(capacity, "capacity must not be negative");
         this.schedule=schedule;
     }
 
     public String getBatchCode() {
-        return batchCode;
+        return code;
     }
     public Course getCourse() {
         return course;
@@ -37,14 +40,19 @@ public class Batch {
         return Optional.ofNullable(schedule);
     }
 
+    public Learner requireLearner(int learnerId) {
+        return findLearnerById(learnerId)
+                .orElseThrow(() -> new LearnerNotFoundException(learnerId));
+    }
+
     public void addLearner(Learner learner) {
         Objects.requireNonNull(learner, "learner must not be null");
-        int id= learner.getLearnerId();
-        if(learnersById.containsKey(id)){
-            throw new IllegalArgumentException("Learner " + learner.getLearnerId()+ " is already enrolled in batch "+batchCode);
+        int id = learner.getLearnerId();
+        if (learnersById.containsKey(id)) {
+            throw new DuplicateLearnerException(code, id);
         }
-        if(isFull()){
-            throw new IllegalStateException("Batch " + batchCode + " is full");
+        if (isFull()) {
+            throw new BatchFullException(code, capacity);
         }
         learnersById.put(id, learner);
     }

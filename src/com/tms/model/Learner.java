@@ -1,6 +1,8 @@
 package com.tms.model;
 
 import com.tms.util.Guard;
+import com.tms.exception.TmsException;
+import java.util.Objects;
 
 public class Learner extends Person implements Reportable {
 
@@ -12,6 +14,21 @@ public class Learner extends Person implements Reportable {
 
     public int getLearnerId() {
         return learnerId;
+    }
+
+    public static Learner fromCsv(String line) {
+        Objects.requireNonNull(line, "line must not be null");
+        String[] parts = line.split(",");
+        if (parts.length != 4) {
+            throw new TmsException("expected 4 fields but found " + parts.length + " in: " + line);
+        }
+        int id;
+        try {
+            id = Integer.parseInt(parts[0].strip());
+        } catch (NumberFormatException e) {
+            throw new TmsException("learner id is not a number in: " + line, e);
+        }
+        return new Learner(id, parts[1], parts[2], parts[3]);
     }
 
     @Override
