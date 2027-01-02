@@ -3,10 +3,13 @@ package com.tms.model;
 import com.tms.util.Guard;
 import com.tms.exception.TmsException;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Learner extends Person implements Reportable {
 
     private final int learnerId;
+    private final List<Enrollment> enrollments = new ArrayList<>();
     public Learner(int learnerId, String firstName, String lastName, String email) {
         super(firstName, lastName, email);
         this.learnerId = Guard.requiredPositive(learnerId, "learnerId");
@@ -14,6 +17,22 @@ public class Learner extends Person implements Reportable {
 
     public int getLearnerId() {
         return learnerId;
+    }
+    public List<Enrollment> getEnrollments() { return List.copyOf(enrollments); }
+    public void addEnrollment(Enrollment enrollment) {
+        Objects.requireNonNull(enrollment, "enrollment");
+        if (enrollment.getLearner().getLearnerId() != learnerId) {
+            throw new IllegalArgumentException("enrollment belongs to another learner");
+        }
+        if (enrollments.stream().anyMatch(e -> e.getCourse().getCourseId()
+                == enrollment.getCourse().getCourseId())) {
+            throw new IllegalArgumentException("already enrolled in course");
+        }
+        enrollments.add(enrollment);
+    }
+    public double getOverallProgress() {
+        return enrollments.stream().mapToDouble(Enrollment::getProgressPercent)
+                .average().orElse(0);
     }
 
     public static Learner fromCsv(String line) {

@@ -4,6 +4,9 @@ import com.tms.util.Guard;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
+import com.tms.exception.LessonSequenceException;
 
 public class Course implements Reportable {
     private final int courseId;
@@ -11,6 +14,7 @@ public class Course implements Reportable {
     private final Trainer trainer;
     private final BigDecimal price;
     private final CourseLevel level;
+    private final List<Lesson> lessons = new ArrayList<>();
 
     public Course(int courseId, String title, Trainer trainer, BigDecimal price, CourseLevel level) {
         this.courseId = Guard.requiredPositive(courseId, "courseId");
@@ -34,6 +38,21 @@ public class Course implements Reportable {
 
     public CourseLevel getLevel() {
         return level;
+    }
+    public List<Lesson> getLessons() { return List.copyOf(lessons); }
+    public boolean isPublished() { return !lessons.isEmpty(); }
+    public void addLesson(Lesson lesson) {
+        Objects.requireNonNull(lesson, "lesson");
+        if (lesson.getCourse().getCourseId() != courseId) {
+            throw new IllegalArgumentException("lesson belongs to another course");
+        }
+        if (lessons.stream().anyMatch(l -> l.getSequenceOrder() == lesson.getSequenceOrder())) {
+            throw new LessonSequenceException(courseId, lesson.getSequenceOrder());
+        }
+        lessons.add(lesson);
+    }
+    public int calculateTotalDuration() {
+        return lessons.stream().mapToInt(Lesson::getDurationMinutes).sum();
     }
 
     public boolean equals(Object other) {
