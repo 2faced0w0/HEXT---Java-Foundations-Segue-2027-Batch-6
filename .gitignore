@@ -28,3 +28,8 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Maven and local IDE state ###
+target/
+.idea/
+*.iml
